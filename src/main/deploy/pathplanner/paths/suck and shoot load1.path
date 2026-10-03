@@ -1,0 +1,99 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.521240885416667,
+        "y": 0.6608471498842596
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 4.5212408854166695,
+        "y": 0.6608471498842596
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.191559678819444,
+        "y": 0.794823857060186
+      },
+      "prevControl": {
+        "x": 6.200279649634238,
+<<<<<<< HEAD
+        "y": 0.6630516910365046
+=======
+        "y": 0.6630516910365045
+>>>>>>> dizzle
+      },
+      "nextControl": {
+        "x": 8.170796875,
+        "y": 0.924995153356482
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.576890335648148,
+        "y": 6.95847410300926
+      },
+      "prevControl": {
+        "x": 7.956381655092594,
+        "y": 6.899359013310185
+      },
+      "nextControl": {
+        "x": 7.197399016203702,
+        "y": 7.017589192708334
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.332819155092593,
+        "y": 5.636356264467593
+      },
+      "prevControl": {
+        "x": 7.086898100358107,
+        "y": 5.681332200681066
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "suck and shoot"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 1.4424136513157897,
+      "rotationDegrees": 88.95847493032693
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 3.0,
+    "maxAcceleration": 3.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -173.32481692054506
+  },
+  "reversed": false,
+<<<<<<< HEAD
+  "folder": "autos",
+=======
+  "folder": null,
+>>>>>>> dizzle
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 0.0
+  },
+  "useDefaultConstraints": true
+}

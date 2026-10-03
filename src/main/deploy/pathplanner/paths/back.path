@@ -1,0 +1,88 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+<<<<<<<< HEAD:src/main/deploy/pathplanner/paths/sideways.path
+        "x": 2.0,
+        "y": 2.0
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 2.0,
+        "y": 2.25
+========
+        "x": 4.0,
+        "y": 3.0
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 4.25,
+        "y": 3.0
+>>>>>>>> nicky:src/main/deploy/pathplanner/paths/back.path
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 2.0,
+<<<<<<<< HEAD:src/main/deploy/pathplanner/paths/sideways.path
+        "y": 5.0
+      },
+      "prevControl": {
+        "x": 2.0,
+        "y": 4.324999999999999
+      },
+      "nextControl": {
+        "x": 2.0,
+        "y": 5.675000000000001
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 2.0,
+        "y": 5.2
+      },
+      "prevControl": {
+        "x": 2.0,
+        "y": 4.95
+========
+        "y": 3.0
+      },
+      "prevControl": {
+        "x": 1.75,
+        "y": 3.0
+>>>>>>>> nicky:src/main/deploy/pathplanner/paths/back.path
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 3.0,
+    "maxAcceleration": 3.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 0.0
+  },
+  "reversed": false,
+  "folder": "test paths",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 0.0
+  },
+  "useDefaultConstraints": false
+}
