@@ -2,6 +2,8 @@ package frc.robot.generated;
 
 import static org.wpilib.units.Units.*;
 
+import org.wpilib.hardware.bus.CANPort;
+
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.hardware.*;
@@ -23,8 +25,8 @@ public class TunerConstants {
 
     
     // canivores
-public static final CANBus kCANBus = new CANBus("lamb");
-public static final CANBus kCANBus2 = new CANBus("cow");
+public static final CANBus kCANBus = new CANBus(CANPort.CAN_S2);
+public static final CANBus kCANBus2 = new CANBus(CANPort.CAN_S0);
 
     // shooter
     public static final int Hood1PWMChannel = 1;
