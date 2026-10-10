@@ -124,6 +124,8 @@ public class Robot extends LoggedRobot {
   if (autonomousCommand != null) {
     CommandScheduler.getInstance().schedule(autonomousCommand);
     }
+
+
   }
 
   /** This function is called periodically during autonomous. */
@@ -146,7 +148,9 @@ public class Robot extends LoggedRobot {
 
   /** This function is called periodically during operator control. */
   @Override
-  public void teleopPeriodic() {}
+  public void teleopPeriodic() {
+
+  }
 
   @Override
 public void utilityInit() {

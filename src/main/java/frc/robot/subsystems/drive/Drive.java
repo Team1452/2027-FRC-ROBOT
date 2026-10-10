@@ -78,19 +78,19 @@ public class Drive extends SubsystemBase {
   private static final double WHEEL_COF = 1.2;
 
   //fix this
-  // private static final RobotConfig PP_CONFIG =
-  //     new RobotConfig(
-  //         ROBOT_MASS_KG,
-  //         ROBOT_MOI,
-  //         new ModuleConfig(
-  //             TunerConstants.FrontLeft.WheelRadius,
-  //             TunerConstants.kSpeedAt12Volts.in(MetersPerSecond),
-  //             WHEEL_COF,
-  //             DCMotor.getKrakenX60Foc(1)
-  //                 .withReduction(TunerConstants.FrontLeft.DriveMotorGearRatio),
-  //             TunerConstants.FrontLeft.SlipCurrent,
-  //             1),
-  //         getModuleTranslations());
+  private static final RobotConfig PP_CONFIG =
+      new RobotConfig(
+          ROBOT_MASS_KG,
+          ROBOT_MOI,
+          new ModuleConfig(
+              TunerConstants.FrontLeft.WheelRadius,
+              TunerConstants.kSpeedAt12Volts.in(MetersPerSecond),
+              WHEEL_COF,
+              DCMotor.getKrakenX60Foc(1)
+                  .withReduction(TunerConstants.FrontLeft.DriveMotorGearRatio),
+              TunerConstants.FrontLeft.SlipCurrent,
+              1),
+          getModuleTranslations());
 
   static final Lock odometryLock = new ReentrantLock();
   private final GyroIO gyroIO;
@@ -133,17 +133,17 @@ public class Drive extends SubsystemBase {
     // Configure AutoBuilder for PathPlanner
 
     //fix this once pathplanner fixed
-    // AutoBuilder.configure(
-    //     this::getPose,
-    //     this::setPose,
-    //     this::getChassisVelocities,
-    //     this::runVelocity,
-    //     new PPHolonomicDriveController(
-    //         new PIDConstants(50, 0.0, 0.0), new PIDConstants(20.0, 0.0, 0.0)),
-    //     PP_CONFIG,
-    //     () -> MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED,
-    //     this);
-    // Pathfinding.setPathfinder(new LocalADStarAK());
+    AutoBuilder.configure(
+         () -> flipFrame(getPose()),
+        pose -> setPose(flipFrame(pose)),
+        this::getChassisVelocities,
+        this::runVelocity,
+        new PPHolonomicDriveController(
+            new PIDConstants(50, 0.0, 0.0), new PIDConstants(20.0, 0.0, 0.0)),
+        PP_CONFIG,
+        () -> MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED,
+        this);
+    Pathfinding.setPathfinder(new LocalADStarAK());
 
     //this already commetned below so i dont think needing uncomment
 
@@ -240,11 +240,19 @@ public class Drive extends SubsystemBase {
       Telemetry.log("Field", m_field);
   }
 
+
+   private static Pose2d flipFrame(Pose2d p) {
+    return new Pose2d(
+        8.27 - p.getX(), 4.035 - p.getY(), p.getRotation().plus(new Rotation2d(Math.PI)));
+  }
+
   /**
    * Runs the drive at the desired velocity.
    *
    * @param speeds Speeds in meters/sec
    */
+
+  
   public void runVelocity(ChassisVelocities speeds) {
     // Calculate module setpoints
     ChassisVelocities discreteSpeeds = speeds.discretize(0.02);

@@ -474,9 +474,11 @@ if (inInner) {
   public static Translation2d getHopper() {
   Alliance alliance = MatchState.getAlliance().orElse(Alliance.BLUE);
   if (alliance == Alliance.BLUE) {
-    return new Translation2d(4.6228, 4.01);
+   //return new Translation2d(4.6228, 4.01);
+   return new Translation2d(3.64, 0);
   } else {
-    return new Translation2d(11.92, 4.01);
+    //return new Translation2d(11.92, 4.01);
+    return new Translation2d(-3.64, 0);
   }
 }
 

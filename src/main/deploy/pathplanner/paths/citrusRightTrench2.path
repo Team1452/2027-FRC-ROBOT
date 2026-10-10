@@ -3,20 +3,12 @@
   "waypoints": [
     {
       "anchor": {
-<<<<<<< HEAD
         "x": 3.268640335648149,
-=======
-        "x": 2.938238636363636,
->>>>>>> dizzle
         "y": 2.529566333912037
       },
       "prevControl": null,
       "nextControl": {
-<<<<<<< HEAD
         "x": 4.268640335648149,
-=======
-        "x": 3.938238636363636,
->>>>>>> dizzle
         "y": 2.529566333912037
       },
       "isLocked": false,
@@ -106,7 +98,6 @@
       "rotationDegrees": 86.4921251378722
     },
     {
-<<<<<<< HEAD
       "waypointRelativePos": 2.3954564144736836,
       "rotationDegrees": 0.0
     },
@@ -116,53 +107,6 @@
     }
   ],
   "constraintZones": [],
-=======
-      "waypointRelativePos": 3.4717416378315895,
-      "rotationDegrees": -86.60608061210282
-    }
-  ],
-  "constraintZones": [
-    {
-      "name": "Constraints Zone",
-      "minWaypointRelativePos": 0.8951235804943224,
-      "maxWaypointRelativePos": 3.640614562458255,
-      "constraints": {
-        "maxVelocity": 1.2,
-        "maxAcceleration": 3.0,
-        "maxAngularVelocity": 540.0,
-        "maxAngularAcceleration": 720.0,
-        "nominalVoltage": 12.0,
-        "unlimited": false
-      }
-    },
-    {
-      "name": "Constraints Zone",
-      "minWaypointRelativePos": 0.10688042752171323,
-      "maxWaypointRelativePos": 0.774883099532407,
-      "constraints": {
-        "maxVelocity": 5.0,
-        "maxAcceleration": 3.0,
-        "maxAngularVelocity": 540.0,
-        "maxAngularAcceleration": 720.0,
-        "nominalVoltage": 12.0,
-        "unlimited": false
-      }
-    },
-    {
-      "name": "Constraints Zone",
-      "minWaypointRelativePos": 4.375417501670011,
-      "maxWaypointRelativePos": 5.0,
-      "constraints": {
-        "maxVelocity": 5.0,
-        "maxAcceleration": 3.0,
-        "maxAngularVelocity": 540.0,
-        "maxAngularAcceleration": 720.0,
-        "nominalVoltage": 12.0,
-        "unlimited": false
-      }
-    }
-  ],
->>>>>>> dizzle
   "pointTowardsZones": [],
   "eventMarkers": [],
   "globalConstraints": {
@@ -178,17 +122,10 @@
     "rotation": 49.74302131462338
   },
   "reversed": false,
-<<<<<<< HEAD
-  "folder": "autos",
-  "idealStartingState": {
-    "velocity": 0,
-    "rotation": 47.896934492870535
-=======
   "folder": null,
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 42.50058723688213
->>>>>>> dizzle
+    "rotation": 47.896934492870535
   },
   "useDefaultConstraints": true
 }

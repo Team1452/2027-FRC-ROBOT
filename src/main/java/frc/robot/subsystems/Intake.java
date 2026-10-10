@@ -1,11 +1,13 @@
 package frc.robot.subsystems;
 
 import org.wpilib.math.util.MathUtil;
+import org.wpilib.system.Timer;
 import org.wpilib.command2.Commands;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.SubsystemBase;
 import org.littletonrobotics.junction.Logger;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.PositionVoltage;
@@ -21,7 +23,7 @@ public class Intake extends SubsystemBase{
     private TalonFX sucker;
     private TalonFXConfiguration rotatorConfig;
     private TalonFXConfiguration suckerConfig;
-    private final double deployRotations = 63.8;
+    private final double deployRotations = 60.4;//63.8
     private final double trenchRotations = 50.0;
     // final PositionTorqueCurrentFOC m_request = new PositionTorqueCurrentFOC(0);
     // private final com.ctre.phoenix6.controls.MotionMagicVoltage m_request = new com.ctre.phoenix6.controls.MotionMagicVoltage(0);
@@ -32,7 +34,7 @@ public class Intake extends SubsystemBase{
     
     public Intake() {
         rotator = new TalonFX(TunerConstants.rotatorMotorID, TunerConstants.kCANBus);
-        sucker = new TalonFX(TunerConstants.suckerMotorID, TunerConstants.kCANBus2);
+        sucker = new TalonFX(TunerConstants.suckerMotorID, TunerConstants.kCANBus);//previous was canBus2
         rotatorConfig = new TalonFXConfiguration();
         suckerConfig = new TalonFXConfiguration();
 
@@ -52,7 +54,7 @@ public class Intake extends SubsystemBase{
 		rotatorConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 71;
 
         rotatorConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
-        rotatorConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = 0;
+        rotatorConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = 2;
 
         rotator.getConfigurator().apply(rotatorConfig, 0.25);
         sucker.getConfigurator().apply(suckerConfig, 0.25);
@@ -60,6 +62,50 @@ public class Intake extends SubsystemBase{
         rotator.getConfigurator().apply(rotatorConfig);
         
     }
+
+ private static final double HOMING_DUTY_CYCLE = -0.08; // slow, toward retract — tune direction/speed
+private static final double HOMING_STALL_CURRENT_AMPS = 15.0; // tune: comfortably above free-spin current, well below your limit above
+private static final double HOMING_MIN_TIME_SECONDS = 0.25; // ignore current spikes from initial inrush
+private static final double HOMING_TIMEOUT_SECONDS = 4.0; // safety: abort if it never stalls
+private String lastHomingResult = "Not yet run";
+private final DutyCycleOut m_homingRequest = new DutyCycleOut(HOMING_DUTY_CYCLE);
+
+public Command homeRotatorCommand() {
+    Timer timer = new Timer();
+
+    return Commands.sequence(
+        // Temporarily disable the reverse soft limit — if the old zero is wrong,
+        // the soft limit (measured from the old, possibly incorrect zero) could
+        // stop us before we ever reach the true physical hard stop.
+        Commands.runOnce(() -> {
+            rotatorConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = false;
+            rotator.getConfigurator().apply(rotatorConfig);
+            timer.restart();
+        }),
+
+        // Drive slowly toward retract until stator current spikes (hit the hard stop)
+        // or we time out (something's wrong — motor disconnected, arm stuck elsewhere, etc.)
+        Commands.run(() -> rotator.setControl(m_homingRequest))
+            .until(() ->
+                (timer.get() > HOMING_MIN_TIME_SECONDS
+                    && rotator.getStatorCurrent().getValueAsDouble() > HOMING_STALL_CURRENT_AMPS)
+                || timer.get() > HOMING_TIMEOUT_SECONDS
+            ),
+
+        // Stop, zero the encoder here, and re-enable the soft limit now that 0 is trustworthy
+        Commands.runOnce(() -> {
+            rotator.stopMotor();
+            if (timer.get() <= HOMING_TIMEOUT_SECONDS) {
+    rotator.setPosition(0);
+    lastHomingResult = "Success";
+} else {
+    lastHomingResult = "TIMEOUT - check mechanism/wiring";
+}
+            rotatorConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
+            rotator.getConfigurator().apply(rotatorConfig);
+        })
+    );
+}
 
     public void setSucker(double speed) {
         sucker.setThrottle(speed * -1);
@@ -187,6 +233,7 @@ public class Intake extends SubsystemBase{
           //  System.out.println("Intake stalled! Current: " + suckerCurrent);
             //unclogCommand();
         //} 
+        Logger.recordOutput("Intake/LastHomingResult", lastHomingResult);
     }
     
 }

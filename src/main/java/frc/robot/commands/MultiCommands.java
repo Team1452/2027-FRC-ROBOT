@@ -40,6 +40,13 @@ public class MultiCommands {
         );
     }
 
+
+     public static Command homing(Intake intake, double waitTime) {
+        return Commands.sequence(
+            intake.homeRotatorCommand()
+        );
+    }
+
     public static Command autoShootCommand(Indexer indexer, Shooter shooter, Drive drive, Hood hood, double waitTime) {
         return Commands.sequence(
             Commands.deadline(

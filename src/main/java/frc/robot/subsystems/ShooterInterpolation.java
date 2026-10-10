@@ -50,7 +50,7 @@ public class ShooterInterpolation {
     }
 
     public double[] getSettings(Drive drive) {
-        double distance = (DriveCommands.findDistance(drive).getAsDouble() * 39.3701) - 45;
+        double distance = (Math.abs(DriveCommands.findDistance(drive).getAsDouble() * 39.3701)) - 45;
         // 1. Check if distance is exactly in the map or out of bounds
         if (shotMap.containsKey(distance)) return shotMap.get(distance);
         if (distance < shotMap.firstKey()) return shotMap.firstEntry().getValue();

@@ -9,6 +9,7 @@ package frc.robot;
 
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
+import com.pathplanner.lib.commands.PathPlannerAuto;
 import com.pathplanner.lib.path.GoalEndState;
 import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
@@ -54,6 +55,7 @@ import java.util.List;
 import org.wpilib.tunable.Selectable;
 import org.wpilib.tunable.Tunables;
 import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.networktables.LoggedNetworkChooser;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -76,7 +78,7 @@ public class RobotContainer {
   private final CommandGenericHID fightBox = new CommandGenericHID(1);
 
   // Dashboard inputs
-  private final Selectable<Command> autoChooser;
+  private final LoggedNetworkChooser<Command> autoChooser;
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -156,6 +158,7 @@ public class RobotContainer {
     NamedCommands.registerCommand("Shoot7s", MultiCommands.autoShootCommand(indexer, shooter, drive, hood, 6));
 
 
+    NamedCommands.registerCommand("zeroposition", intake.homeRotatorCommand());
     NamedCommands.registerCommand("ShootingAnywhere", shooter.interpolatedShootingCommand(drive).until(shooter.isAtSpeed(2)));
 
     NamedCommands.registerCommand("IntakeDeploy", MultiCommands.autoIntakeCommand(intake, 5));
@@ -167,18 +170,29 @@ public class RobotContainer {
     NamedCommands.registerCommand("TrenchMode", Commands.sequence(MultiCommands.goingUnder(intake, hood), Commands.waitSeconds(1)));
 
     // Set up auto routines
- autoChooser = new Selectable<>();
-// AutoBuilder.buildAutoChooser() returned a SendableChooser previously — Selectable doesn't
+ autoChooser = new LoggedNetworkChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
+
+ 
+//autoChooser = new LoggedNetworkChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
+
+ //AutoBuilder.buildAutoChooser();
+  //returned a SendableChooser previously — Selectable doesn't
 // accept one directly, so you likely need to populate options manually, or check whether
 // PathPlannerLib's AutoBuilder has an alpha-7-compatible overload. I can't confirm this without
 // seeing PathPlanner's updated API, so flag this one specifically if it errors.
-Tunables.publish("Auto Choices", autoChooser);
+// Tunables.publish("Auto Choices", autoChooser);
 
         // Record runtime mode and which Vision implementation was created for debugging
         //Logger.recordOutput("Robot/Mode", Constants.currentMode.toString());
         //if (vision != null) {
           //  Logger.recordOutput("Robot/VisionImpl", vision.getClass().getSimpleName());
         //}
+
+        autoChooser.add("citrus left", new PathPlannerAuto("citrus left"));
+
+
+       
+        
 
     // Set up SysId routines
     autoChooser.add(
@@ -216,10 +230,10 @@ Tunables.publish("Auto Choices", autoChooser);
    */
   private void configureButtonBindings() {
     // Trigger wrappers for Gamepad buttons (Gamepad only exposes raw getters, not Triggers)
-    Trigger aButton = new Trigger(controller::getFaceUpButton); // Xbox A
+    Trigger aButton = new Trigger(controller::getFaceDownButton); // Xbox A
     Trigger bButton = new Trigger(controller::getFaceRightButton); // Xbox B
     Trigger xButton = new Trigger(controller::getFaceLeftButton); // Xbox X
-    Trigger yButton = new Trigger(controller::getFaceDownButton); // Xbox Y
+    Trigger yButton = new Trigger(controller::getFaceUpButton); // Xbox Y
     Trigger leftBumper = new Trigger(controller::getLeftBumperButton);
     Trigger rightBumper = new Trigger(controller::getRightBumperButton);
     Trigger rightStickButton = new Trigger(controller::getRightStickButton);
@@ -260,9 +274,18 @@ Tunables.publish("Auto Choices", autoChooser);
     leftBumper.onTrue(Commands.sequence(intake.setSuckerCommand(0), intake.setRotatorCommand(-0.3))).onFalse(intake.setRotatorCommand(0));
 
     // suck in
-    aButton.onTrue(intake.setSuckerCommand(0.8)).onFalse(intake.setSuckerCommand(0));
-    fightBox.button(6).onTrue(intake.setSuckerCommand(-0.4)).onFalse(intake.setSuckerCommand(0));
+     //aButton.onTrue(intake.setSuckerCommand(0.8)).onFalse(intake.setSuckerCommand(0));
+     
+    aButton.whileTrue(
+        Commands.parallel(
+             shooter.interpolatedShootingCommand(drive), 
+            hood.autoHood(drive),
+            intake.JIGGLE()
+            ));
 
+
+    fightBox.button(6).onTrue(intake.setSuckerCommand(-0.4)).onFalse(intake.setSuckerCommand(0));
+   yButton.onTrue(intake.homeRotatorCommand());
 
     // zeroing
     fightBox
@@ -273,14 +296,15 @@ Tunables.publish("Auto Choices", autoChooser);
         .onTrue(intake.zeroCommand());
 
     // spindexerr
-    rightTrigger.onTrue(indexer.activatePorknado(-0.4, 0.7)).onFalse(indexer.activatePorknado(0, 0));
+     rightTrigger.onTrue(indexer.activatePorknado(-0.4, 0.7)).onFalse(indexer.activatePorknado(0, 0));
 
     // lock on hopper
     leftTrigger.whileTrue(
         Commands.parallel(
             shooter.interpolatedShootingCommand(drive), 
             hood.autoHood(drive),
-            DriveCommands.centerOnHopperCommand(drive, () -> -controller.getLeftY(), () -> -controller.getLeftX())
+            DriveCommands.centerOnHopperCommand(drive, () -> -controller.getLeftY(), () -> -controller.getLeftX()),
+            intake.JIGGLE()
             ));
 
     //povUp.whileTrue(DriveCommands.centerOnHopperCommand(drive, () -> -controller.getLeftY(), () -> -controller.getLeftX()));
@@ -294,10 +318,13 @@ Tunables.publish("Auto Choices", autoChooser);
     fightBox.button(1).onTrue(Commands.sequence(intake.setSuckerCommand(0), intake.setRotatorCommand(0.3))).onFalse(intake.setRotatorCommand(0));
     fightBox.button(2).onTrue(Commands.sequence(intake.setSuckerCommand(0), intake.setRotatorCommand(-0.3))).onFalse(intake.setRotatorCommand(0));
 
+
+//revert this for vomit
+
       //makes shooter go backwords
-    leftBumper.whileTrue(shooter.setRampPowerCommand(-30));
+    //leftBumper.whileTrue(shooter.setRampPowerCommand(-30));
     // makes intakego backwards
-    rightBumper.whileTrue(intake.setSuckerCommand(-0.5)); 
+    //rightBumper.whileTrue(intake.setSuckerCommand(-0.5)); 
      
 
     //deploys and retracts intake
