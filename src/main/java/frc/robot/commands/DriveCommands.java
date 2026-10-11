@@ -55,7 +55,7 @@ public class DriveCommands {
   private static final double FF_RAMP_RATE = 0.1; // Volts/Sec
   private static final double WHEEL_RADIUS_MAX_VELOCITY = 0.25; // Rad/Sec
   private static final double WHEEL_RADIUS_RAMP_RATE = 0.05; // Rad/Sec^2
-  final Translation2d blueHopper = new Translation2d(4.6228, 4.01); //hopper point
+  final Translation2d blueHopper = new Translation2d(3.64, 0); //hopper point //fixed for new coordinates, but not used
   private static boolean previousZone = false;
 
   private static PathConstraints constraints = new PathConstraints(
@@ -357,7 +357,7 @@ public static DoubleSupplier findXDistance(Drive drive) {
   }, ledSystem)
   .beforeStarting(() -> {
     // make sure correct initial animation when the command is first scheduled
-    boolean inZone = isShootingZone(drive, new Translation2d(4.6228, 4.01), 3, 3.233);
+    boolean inZone = isShootingZone(drive, new Translation2d(3.64, 0), 3, 3.233);
     if (inZone) {
       ledSystem.setAnimation(AnimationType.Blue, 1);
     } else {
@@ -371,7 +371,7 @@ public static DoubleSupplier findXDistance(Drive drive) {
 private static String previousState = ""; 
 
 public static Command shootingZones(Drive drive, LEDSubsystem ledSystem) {
-    Translation2d targetPos = new Translation2d(4.6228, 4.01);
+    Translation2d targetPos = new Translation2d(3.64, 0);
 
     return Commands.run(() -> {
         // 2. Logic to determine current state
@@ -474,12 +474,13 @@ if (inInner) {
   public static Translation2d getHopper() {
   Alliance alliance = MatchState.getAlliance().orElse(Alliance.BLUE);
   if (alliance == Alliance.BLUE) {
-   //return new Translation2d(4.6228, 4.01);
+   //return new Translation2d(11.92, 4.01);
    return new Translation2d(3.64, 0);
   } else {
-    //return new Translation2d(11.92, 4.01);
+    //return new Translation2d(4.6228, 4.01);
     return new Translation2d(-3.64, 0);
   }
+    
+}
 }
 
-}

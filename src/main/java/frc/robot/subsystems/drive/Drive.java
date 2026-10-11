@@ -134,8 +134,8 @@ public class Drive extends SubsystemBase {
 
     //fix this once pathplanner fixed
     AutoBuilder.configure(
-         () -> flipFrame(getPose()),
-        pose -> setPose(flipFrame(pose)),
+         this::getPose,
+         this::setPose,
         this::getChassisVelocities,
         this::runVelocity,
         new PPHolonomicDriveController(

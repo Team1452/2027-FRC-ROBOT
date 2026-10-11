@@ -77,6 +77,13 @@ public class Vision extends SubsystemBase {
     return Commands.run(() -> turnOff());
   }
 
+    private static Pose2d toCenterFrame(Pose2d p) {
+    double halfL = aprilTagLayout.getFieldLength() / 2.0;
+    double halfW = aprilTagLayout.getFieldWidth() / 2.0;
+    return new Pose2d(
+        halfL - p.getX(), halfW - p.getY(), p.getRotation().plus(new Rotation2d(Math.PI)));
+  }
+
   int j = 0;
 
   @Override
@@ -170,6 +177,7 @@ public class Vision extends SubsystemBase {
                 observation.pose().toPose2d(),
                 observation.timestamp(),
                 VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
+                        
           }
 
           // Log camera metadata -- moved outside the per-observation loop so these always
