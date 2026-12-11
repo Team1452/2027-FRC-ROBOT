@@ -115,6 +115,7 @@ public static final CANBus kCANBus2 = new CANBus(CANPort.CAN_S0);
     private static final boolean kInvertLeftSide = false;
     private static final boolean kInvertRightSide = true;
 
+    
     private static final int kPigeonId = 1;
 
     // These are only used for simulation

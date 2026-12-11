@@ -138,8 +138,10 @@ public class Vision extends SubsystemBase {
                         > maxZError // Must have realistic Z coordinate
 
                     // Must be within the field boundaries
-                    || Math.abs(observation.pose().getX()) > aprilTagLayout.getFieldLength() / 2.0
-                    || Math.abs(observation.pose().getY()) > aprilTagLayout.getFieldWidth() / 2.0;
+                    || observation.pose().getX() < 0.0
+|| observation.pose().getX() > aprilTagLayout.getFieldLength()
+|| observation.pose().getY() < 0.0
+|| observation.pose().getY() > aprilTagLayout.getFieldWidth();
 
             // Add pose to log
             robotPoses.add(observation.pose());

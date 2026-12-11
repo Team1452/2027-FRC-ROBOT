@@ -40,6 +40,12 @@ public class MultiCommands {
         );
     }
 
+     public static Command autoIntakeCommand(Intake intake) {
+        return Commands.sequence(
+            intake.deployIntake()
+           
+        );
+    }
 
      public static Command homing(Intake intake, double waitTime) {
         return Commands.sequence(

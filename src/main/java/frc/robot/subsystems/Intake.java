@@ -23,7 +23,7 @@ public class Intake extends SubsystemBase{
     private TalonFX sucker;
     private TalonFXConfiguration rotatorConfig;
     private TalonFXConfiguration suckerConfig;
-    private final double deployRotations = 60.4;//63.8
+    private final double deployRotations = 56.2;//63.8
     private final double trenchRotations = 50.0;
     // final PositionTorqueCurrentFOC m_request = new PositionTorqueCurrentFOC(0);
     // private final com.ctre.phoenix6.controls.MotionMagicVoltage m_request = new com.ctre.phoenix6.controls.MotionMagicVoltage(0);

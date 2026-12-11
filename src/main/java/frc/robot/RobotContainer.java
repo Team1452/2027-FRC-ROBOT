@@ -19,6 +19,8 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.units.measure.Mult;
 import org.wpilib.driverstation.GenericHID;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.Gamepad;
 import org.wpilib.driverstation.Gamepad.Button;
 import org.wpilib.command2.Command;
@@ -153,7 +155,7 @@ public class RobotContainer {
   
     NamedCommands.registerCommand("AutoLock", DriveCommands.centerOnHopperCommand(drive, () -> 0.0, () -> 0.0));
 
-    NamedCommands.registerCommand("Shoot", MultiCommands.autoShootCommand(indexer, shooter, drive, hood, 4));
+    NamedCommands.registerCommand("Shoot", MultiCommands.autoShootCommand(indexer, shooter, drive, hood, 3));
 
     NamedCommands.registerCommand("Shoot7s", MultiCommands.autoShootCommand(indexer, shooter, drive, hood, 6));
 
@@ -161,7 +163,8 @@ public class RobotContainer {
     NamedCommands.registerCommand("zeroposition", intake.homeRotatorCommand());
     NamedCommands.registerCommand("ShootingAnywhere", shooter.interpolatedShootingCommand(drive).until(shooter.isAtSpeed(2)));
 
-    NamedCommands.registerCommand("IntakeDeploy", MultiCommands.autoIntakeCommand(intake, 5));
+   // NamedCommands.registerCommand("IntakeDeploy", MultiCommands.autoIntakeCommand(intake, 5));
+   NamedCommands.registerCommand("IntakeDeploy", MultiCommands.autoIntakeCommand(intake));
 
     NamedCommands.registerCommand("IntakeRetract", intake.retractIntake());
 
@@ -240,6 +243,7 @@ public class RobotContainer {
     Trigger povUp = new Trigger(controller::getDpadUpButton);
     Trigger povLeft = new Trigger(controller::getDpadLeftButton);
     Trigger povRight = new Trigger(controller::getDpadRightButton);
+    Trigger povDown = new Trigger(controller::getDpadDownButton);
     // Default threshold of 0.5, matching CommandXboxController's old leftTrigger()/rightTrigger()
     Trigger leftTrigger = new Trigger(() -> controller.getLeftTrigger() > 0.5);
     Trigger rightTrigger = new Trigger(() -> controller.getRightTrigger() > 0.5);
@@ -252,14 +256,26 @@ public class RobotContainer {
             () -> -controller.getLeftX(),
             () -> -controller.getRightX()));
     
-    rightStickButton
-        .onTrue(
-            Commands.runOnce(
-                    () ->
-                        drive.setPose(
-                            new Pose2d(drive.getPose().getTranslation(), Rotation2d.ZERO)),
-                    drive)
-                .ignoringDisable(true));
+            //new one is different adjsusts for allaicne flipping
+    // rightStickButton
+    //     .onTrue(
+    //         Commands.runOnce(
+    //                 () ->
+    //                     drive.setPose(
+    //                         new Pose2d(drive.getPose().getTranslation(), Rotation2d.ZERO)),
+    //                 drive)
+    //             .ignoringDisable(true));
+    rightStickButton.onTrue(
+    Commands.runOnce(
+            () -> {
+              boolean isRed = MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED;
+              drive.setPose(
+                  new Pose2d(
+                      drive.getPose().getTranslation(),
+                      isRed ? new Rotation2d(Math.PI) : Rotation2d.ZERO));
+            },
+            drive)
+        .ignoringDisable(true));
 
     
     // shooter power control
@@ -330,6 +346,8 @@ public class RobotContainer {
     //deploys and retracts intake
     xButton.onTrue(intake.deployIntake());
     bButton.onTrue(intake.retractIntake());
+
+    povDown.whileTrue(hood.goFlat());
     
     povUp.whileTrue(Commands.parallel(shooter.interpolatedPassingCommand(drive), hood.autoHood(drive)));
     povUp.onFalse(shooter.IBegTheeStop());
